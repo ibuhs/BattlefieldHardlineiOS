@@ -198,6 +198,8 @@ With `BFH_INPUT=/path/to/file` set, the Mac build attaches a virtual gamepad and
 
 **Recorded Shaders.** The settings panel shows how many shaders and pipelines the phone has recorded. **Share** sends a copy through the iOS share sheet (AirDrop, Messages, Mail, Files). **Import** takes store files someone else shared and adds what is new the next time the game starts, behind the **Preparing shaders** screen. Files recorded for another game or by another version of the app are refused.
 
+**Background shader compilation.** This switch in the settings panel decides what happens to a shader the bundled store does not hold. Off, the default, compiles it before its first draw, which pauses that frame. On compiles it in the background, which can reduce pauses in new areas, though some draws still wait and effects can briefly be missing or look wrong. It takes effect after the game is fully closed and opened again. The stored shaders are built at launch either way.
+
 ## Performance
 
 Measured on an iPhone Duo with the direct Metal driver. The driver writes one line to `Documents/logs` for every 300 frames the game presents, which is a 10-second window at 30 FPS, with the frame rate, the longest frame, the share of time the GPU was busy, the busiest threads and the phone's thermal state. The figures below come from those lines.
@@ -277,7 +279,7 @@ The runtime opens packages by mapping the whole file, which fails on iOS for fil
 
 ### Shader compilation
 
-The app sets `--async_shader_compilation=false` ([renderer_options.h](renderer_options.h)), so each new shader is compiled before its first draw instead of the draw being skipped or drawn without its pixel shader. In Battlefield 4 the asynchronous mode gave black flashes and flickering scenery on a cold cache; this port used the synchronous mode from the start.
+With the **Background shader compilation** switch off, as it is by default, the app sets `--async_shader_compilation=false` ([renderer_options.h](renderer_options.h)), so each new shader is compiled before its first draw instead of the draw being skipped or drawn without its pixel shader. In Battlefield 4 the asynchronous mode gave black flashes and flickering scenery on a cold cache; this port used the synchronous mode from the start.
 
 The app also sets `--metal_prebuild_stored_pipelines=true`, an option of the [driver](metal-driver/metal_driver.mm). At launch the driver builds every pipeline in the stored cache on its compile threads before the game starts, and the app shows a **Preparing shaders** screen with a progress bar. Compilation then returns to the synchronous mode for anything new.
 

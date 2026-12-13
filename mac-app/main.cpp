@@ -11,7 +11,9 @@ void StartInputScript();  // input_script.cpp
 class BfhApp : public rex::app::TitleApp {
  public:
   BfhApp() : TitleApp("bfh", kPPCImageConfig) {
-    bfh::PreferSynchronousShaderCompilation();
+    // BFH_BACKGROUND_SHADERS=1 or 0 stands for the switch in the iOS app's settings.
+    const char* background = std::getenv("BFH_BACKGROUND_SHADERS");
+    bfh::ConfigureShaders(background ? *background == '1' : bfh::kBackgroundByDefault);
   }
 
  protected:
